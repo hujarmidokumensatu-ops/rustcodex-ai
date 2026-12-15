@@ -1,0 +1,9 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "RustCodex AI",
+  "version": "0.1.0",
+  "identifier": "com.dokumensatu.rustcodex",
+  "build": { "beforeDevCommand": "npm run dev", "devUrl": "http://127.0.0.1:1420", "beforeBuildCommand": "npm run build", "frontendDist": "../dist" },
+  "app": { "windows": [{ "title": "RustCodex AI", "width": 1440, "height": 900, "minWidth": 1000, "minHeight": 680, "resizable": true }], "security": { "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost https: http://localhost:* http://127.0.0.1:*; style-src 'self' 'unsafe-inline'" } },
+  "bundle": { "active": true, "targets": ["nsis", "msi"], "icon": [] }
+}
