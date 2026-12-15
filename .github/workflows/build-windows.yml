@@ -19,6 +19,42 @@ jobs:
           targets: x86_64-pc-windows-msvc
       - name: Install frontend dependencies
         run: npm install
+      - name: Generate Windows application icon
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          $dir = "src-tauri/icons"
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          $bmp = New-Object System.Drawing.Bitmap 256, 256
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+          $g.Clear([System.Drawing.Color]::FromArgb(17, 24, 39))
+          $font = New-Object System.Drawing.Font("Arial", 150, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
+          $brush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(45, 212, 191))
+          $g.DrawString("R", $font, $brush, 48, 34)
+          $png = New-Object System.IO.MemoryStream
+          $bmp.Save($png, [System.Drawing.Imaging.ImageFormat]::Png)
+          $image = $png.ToArray()
+          $stream = [System.IO.File]::Create((Join-Path $dir "icon.ico"))
+          $writer = New-Object System.IO.BinaryWriter($stream)
+          $writer.Write([UInt16]0)
+          $writer.Write([UInt16]1)
+          $writer.Write([UInt16]1)
+          $writer.Write([byte]0)
+          $writer.Write([byte]0)
+          $writer.Write([byte]0)
+          $writer.Write([byte]0)
+          $writer.Write([UInt16]1)
+          $writer.Write([UInt16]32)
+          $writer.Write([UInt32]$image.Length)
+          $writer.Write([UInt32]22)
+          $writer.Write($image)
+          $writer.Close()
+          $png.Dispose()
+          $g.Dispose()
+          $bmp.Dispose()
+          $font.Dispose()
+          $brush.Dispose()
       - name: Build Windows installer
         run: npm run tauri build
       - name: Upload installers
