@@ -1,7 +1,6 @@
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
 use std::{path::{Component, Path, PathBuf}, process::Stdio, time::Duration};
-use tauri::Manager;
 use tokio::process::Command;
 use walkdir::WalkDir;
 
@@ -19,6 +18,10 @@ fn safe_target(root: &Path, relative: &str) -> Result<PathBuf, String> {
         return Err("Invalid relative path".into());
     }
     let target = root.join(rel);
+    if target.exists() {
+        let canonical_target = target.canonicalize().map_err(|e| e.to_string())?;
+        if !canonical_target.starts_with(root) { return Err("Path escapes project directory".into()); }
+    }
     if let Some(parent) = target.parent() {
         let mut existing = parent.to_path_buf();
         while !existing.exists() {
