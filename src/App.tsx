@@ -47,7 +47,9 @@ export default function App() {
     setMessages(next); setPrompt(""); setBusy(true);
     try {
       const context = selected && fileText ? "\n\nFile yang sedang dibuka (" + selected + "):\n" + fileText.slice(0, 18000) : "";
-      const answer = await invoke<string>("ask_ai", { baseUrl, apiKey, model, messages: [{ role: "system", content: system }, ...next, { role: "user", content: userText + context }] });
+      const requestMessages = [...next];
+      requestMessages[requestMessages.length - 1] = { role: "user", content: userText + context };
+      const answer = await invoke<string>("ask_ai", { baseUrl, apiKey, model, messages: [{ role: "system", content: system }, ...requestMessages] });
       const marker = answer.match(/<RUSTCODEX_CHANGES>([\s\S]*?)<\/RUSTCODEX_CHANGES>/);
       if (marker) {
         try { const parsed = JSON.parse(marker[1]); setPending(Array.isArray(parsed.changes) ? parsed.changes : []); }
